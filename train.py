@@ -10,27 +10,11 @@ import numpy as np
 import torch
 import os
 import json
+from yaml import safe_load
 
 # ========================= CONFIG =======================
-config = {
-    "BATCH": 24,
-    "LR": 1e-4,
-    "WEIGHT_DECAY": 1e-2,
-    "SKIP": True,
-    "AUG": "cutmix",
-    "CUTMIX_ALPHA": 1.0,
-    "PATH_DS": "/path/to/places365",
-    "LOGS_F": "logs/metrics_first_stage.json",
-    "LOGS_S": "logs/metrics_second_stage.json",
-    "TARGET": "precision",
-    "BEST_TARGET": 0.0,
-    "EPOCHS": 100,
-    "PATIENCE": 8, 
-    "NO_IMPROVE": 0,
-    "MIN_DELTA": 0.01,
-    "SAVE_WEIGHTS": True,
-    "DEVICE": torch.device("cuda" if torch.cuda.is_available() else "cpu")
-}
+with open("config.yaml", "r") as f:
+    config = safe_load(f)
 
 # ================== CUTMIX UTILS ============
 def cutmix_collate(batch):
@@ -121,6 +105,7 @@ if os.path.exists("models/best.pth"):
 model.to(config["DEVICE"], memory_format= torch.channels_last)
 
 criterion = nn.CrossEntropyLoss(label_smoothing= 0.1)
+
 scaler = torch.amp.GradScaler()
 
 # ======================= TRAIN / VALIDATION ===============================
