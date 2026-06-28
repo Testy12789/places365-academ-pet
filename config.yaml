@@ -1,0 +1,15 @@
+BATCH: 24
+LR: 1.0e-4
+WEIGHT_DECAY: 1.0e-2
+SKIP: true
+AUG: "cutmix"
+CUTMIX_ALPHA: 1
+PATH_DS: "path/to/places365"
+LOGS_F: "logs/metrics_first_stage.json"
+LOGS_S: "logs/metrics_second_stage.json"
+TARGET: "precision"
+EPOCHS: 100
+PATIENCE: 8
+MIN_DELTA: 0.01
+SAVE_WEIGHTS: true
+DEVICE: "cuda"
