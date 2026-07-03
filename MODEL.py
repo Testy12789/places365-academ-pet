@@ -152,5 +152,5 @@ class Model(nn.Module):
 
                 print(f'\n[Stage {self.stage}]: train loss: {metrics["train_loss"]} | val loss: {metrics["val_loss"]} | precision: {metrics["precision"]:.4f} |acc: {metrics["acc"]} | recall: {metrics["recall"]} | f1: {metrics["f1"]} | best {config["TARGET"]}: {self.best}')
             
-        return self.best_target, self.t_ld, self.v_ld
+        return
 
