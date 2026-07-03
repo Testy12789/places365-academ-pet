@@ -1,22 +1,37 @@
 from torchvision import datasets, transforms
+from torchvision.transforms import v2
+from torch.utils.data import DataLoader
+from yaml import safe_load
+import torch
+import numpy as np
 
+with open("config.yaml", "r") as f:
+    config = safe_load(f)
+
+cutmix = v2.CutMix(alpha=config["CUTMIX_ALPHA"], num_classes=config["NUM_CLASSES"])
+mixup = v2.MixUp(alpha=0.8, num_classes=config["NUM_CLASSES"])
+
+cutmix_mixup = v2.RandomChoice([cutmix, mixup])
 
 # ============= DATA ===============
-train_tf = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.RandomHorizontalFlip(),
-    transforms.ColorJitter(brightness= 0.2,contrast= 0.2, saturation= 0.2, hue= 0.1),  
-    transforms.ToTensor(),
-    transforms.Normalize(
+train_tf = v2.Compose([
+    v2.Identity(),
+    v2.Resize((224, 224)),
+    v2.RandomHorizontalFlip(),
+    v2.ColorJitter(brightness= 0.2,contrast= 0.2, saturation= 0.2, hue= 0.1),  
+    v2.ToImage(),
+    v2.ToDtype(torch.float32, scale=True),
+    v2.Normalize(
     mean=[0.485, 0.456, 0.406],
     std=[0.229, 0.224, 0.225]
 )
 ])
 
-val_tf = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(
+val_tf = v2.Compose([
+    v2.Resize((224, 224)),
+    v2.ToImage(),
+    v2.ToDtype(torch.float32, scale=True),
+    v2.Normalize(
     mean=[0.485, 0.456, 0.406],
     std=[0.229, 0.224, 0.225]
     )
@@ -34,7 +49,6 @@ def make_loaders():
         persistent_workers= True,
         num_workers= 8 ,
         pin_memory= True,
-        collate_fn= cutmix_collate
         )
 
     v_ld =  DataLoader(
