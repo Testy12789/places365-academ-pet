@@ -37,7 +37,7 @@ val_tf = v2.Compose([
     )
 ])
 
-train_ds = datasets.Places365(root= config["PATH_DS"], split= "train-standard", transform= train_tf, download= True)
+train_ds = datasets.Places365(root= config["PATH_DS"], split= "val", transform= train_tf, download= True)
 val_ds = datasets.Places365(root= config["PATH_DS"], split= "val", transform= val_tf, download= True)
 
 # ========= LOADERS ==============
