@@ -91,7 +91,7 @@ if __name__ == "__main__":
 
                 model_class.scheduler = optim.lr_scheduler.CosineAnnealingLR(model_class.optimizer, T_max= config["EPOCHS"]//2)
 
-            print("\n===Stage 2: all model===\n")
+            print("\n====Stage 2: all model====\n")
             model_class.train_stage()
 
     except KeyboardInterrupt:
