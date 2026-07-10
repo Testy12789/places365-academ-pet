@@ -1,9 +1,8 @@
-from torchvision import datasets, transforms
+from torchvision import datasets
 from torchvision.transforms import v2
 from torch.utils.data import DataLoader
 from yaml import safe_load
 import torch
-import numpy as np
 
 with open("config.yaml", "r") as f:
     config = safe_load(f)
