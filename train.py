@@ -71,7 +71,7 @@ if __name__ == "__main__":
 
         if model_class.stage == 1:
                 
-            print("===Stage 1: only classifier===\n")
+            print("====Stage 1: only classifier====\n")
             model_class.train_stage()
 
             model_class.stage = 2
