@@ -2,11 +2,8 @@ import torch
 import torch.nn as nn
 from yaml import safe_load
 from sklearn.metrics import f1_score, precision_score, recall_score
-import numpy as np
 import os
 from tqdm import tqdm
-
-from data import cutmix_mixup, make_loaders
 
 with open("config.yaml", "r") as f:
     config = safe_load(f)
