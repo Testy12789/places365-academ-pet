@@ -41,9 +41,10 @@ class Model(nn.Module):
         running_loss = 0.0
         for imgs, labels in tqdm(self.t_ld, desc= f"Epoch[{self.epoch+1}/{self.EPOCHS}]", ascii= "-#", ncols= 120):
             imgs, labels = imgs.to(self.DEVICE), labels.to(self.DEVICE)
-
+            
+            # Add a augumentation per epoch
             imgs, labels = cutmix_mixup(imgs, labels)
-
+        
             self.optimizer.zero_grad()
             with torch.amp.autocast(self.DEVICE):
                 outputs = self.model(imgs)
@@ -73,21 +74,23 @@ class Model(nn.Module):
                     loss = self.criterion(outputs, labels)
 
                     running_loss += loss.item()
-
+                    
+                    # Catch all results
                     preds = torch.argmax(outputs, dim= 1)
                     corect += (preds == labels).sum().item()
                     total += labels.size(0)
-
+                    
+                    # move on cpu for metrics
                     all_labels.extend(labels.cpu().numpy())
                     all_preds.extend(preds.cpu().numpy())
-
+                
+                # Calculate metrics
                 val_loss = running_loss / len(self.v_ld)
                 acc = corect / total
                 recal = recall_score(all_labels, all_preds, average= "weighted")
                 f1 = f1_score(all_labels, all_preds, average= "weighted")
                 prec = precision_score(all_labels, all_preds, average= "weighted", zero_division= 0)
             
-
                 return val_loss, acc, recal, f1, prec
 
     # ============= EARLY STOP ==================== 
@@ -98,12 +101,14 @@ class Model(nn.Module):
             self.best = target
             self.no_improve = 0
             if self.SAVE_WEIGHTS:
+                # Save features of epoch for load them to continue
+
                 os.makedirs("models", exist_ok=True)
                 torch.save({
                     "model":     self.model.state_dict(),
                     "optim":     self.optimizer.state_dict(),
                     "scheduler": self.scheduler.state_dict(),
-                    "epoch":     self.epoch + 1,
+                    "epoch":     self.epoch + 1, # + 1 bс its python cycle
                     "stage":     self.stage,
                     "best":      self.best,
                 }, "models/best.pth")
@@ -132,7 +137,6 @@ class Model(nn.Module):
                 self.scheduler.step()
                 val_loss, acc, recall, f1, prec = self.validate()
             
-    
                 metrics = {
                     "train_loss": float(f"{train_loss:.4f}"),
                     "val_loss": float(f"{val_loss:.4f}"),
