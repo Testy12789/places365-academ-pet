@@ -1,5 +1,5 @@
 
-# ============================  Imports ===============================
+# =======================  Imports =======================
 from torchvision import models
 from torch import optim
 import torch.nn as nn
@@ -20,6 +20,7 @@ model.classifier[1] = nn.Linear(model.classifier[1].in_features, 365)
 
 model.to(config["DEVICE"], memory_format= torch.channels_last)
 
+# =========================== Init a vars ===================
 criterion = nn.CrossEntropyLoss(label_smoothing= 0.1)
 scaler = torch.amp.GradScaler()
 checkpoint_exist = os.path.exists("models/last.pth")
@@ -33,8 +34,8 @@ if __name__ == "__main__":
     """ Starting 🚩"""
     try:
         train_loader, val_loader = make_loaders()
-
         if stage == 1:
+            # Init a optimizer, scheduler and model class
 
             for param in model.features.parameters():
                     param.requires_grad = False
@@ -58,7 +59,7 @@ if __name__ == "__main__":
 
         model_class = Model(model, optimizer, scheduler, train_loader, val_loader, criterion, scaler, stage)
 
-
+# =========================== Load checpoint ===================
         if checkpoint_exist:
             checkpoint = torch.load("models/last.pth")
 
