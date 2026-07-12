@@ -34,15 +34,13 @@ class Model(nn.Module):
             setattr(self, key, value)
 
 
-    # ======================= TRAIN / VALIDATION ===============================
     def train_epoch(self):
-        """ 1 pass with CutMix"""
+        """ 1 pass with CutMix and MixUp"""
         self.model.train()
         running_loss = 0.0
         for imgs, labels in tqdm(self.t_ld, desc= f"Epoch[{self.epoch+1}/{self.EPOCHS}]", ascii= "-#", ncols= 120):
             imgs, labels = imgs.to(self.DEVICE), labels.to(self.DEVICE)
             
-            # Add a augumentation per epoch
             imgs, labels = cutmix_mixup(imgs, labels)
         
             self.optimizer.zero_grad()
@@ -84,7 +82,6 @@ class Model(nn.Module):
                     all_labels.extend(labels.cpu().numpy())
                     all_preds.extend(preds.cpu().numpy())
                 
-                # Calculate metrics
                 val_loss = running_loss / len(self.v_ld)
                 acc = corect / total
                 recal = recall_score(all_labels, all_preds, average= "weighted")
@@ -93,16 +90,13 @@ class Model(nn.Module):
             
                 return val_loss, acc, recal, f1, prec
 
-    # ============= EARLY STOP ==================== 
     def stop(self, target):
-        """ Early stop with checkpoint """
+        """ Early stop with checkpoint saving"""
 
         if target > self.best + self.MIN_DELTA:
             self.best = target
             self.no_improve = 0
             if self.SAVE_WEIGHTS:
-                # Save features of epoch for load them to continue
-
                 os.makedirs("models", exist_ok=True)
                 torch.save({
                     "model":     self.model.state_dict(),
@@ -123,7 +117,7 @@ class Model(nn.Module):
                         "model":     self.model.state_dict(),
                         "optim":     self.optimizer.state_dict(),
                         "scheduler": self.scheduler.state_dict(),
-                        "epoch":     self.epoch + 1,
+                        "epoch":     self.epoch + 1, 
                         "stage":     self.stage,
                         "best":      self.best,
                     }, "models/last.pth")

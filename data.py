@@ -10,9 +10,10 @@ with open("config.yaml", "r") as f:
 cutmix = v2.CutMix(alpha=config["CUTMIX_ALPHA"], num_classes=config["NUM_CLASSES"])
 mixup = v2.MixUp(alpha=0.8, num_classes=config["NUM_CLASSES"])
 
-cutmix_mixup = v2.RandomChoice([cutmix, mixup])
+# WARNING: We use RandomChoice because applying both CutMix and MixUp 
+# to the same image simultaneously ruins the training sample (creates pure noise).
+cutmix_mixup = v2.RandomChoice([cutmix, mixup]) 
 
-# ============= DATA ===============
 train_tf = v2.Compose([
     v2.Identity(),
     v2.Resize((224, 224)),
@@ -39,7 +40,6 @@ val_tf = v2.Compose([
 train_ds = datasets.Places365(root= config["PATH_DS"], split= "train-standard", transform= train_tf, download= True)
 val_ds = datasets.Places365(root= config["PATH_DS"], split= "val", transform= val_tf, download= True)
 
-# ========= LOADERS ==============
 def make_loaders():
     t_ld = DataLoader(
         train_ds,
