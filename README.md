@@ -1,16 +1,19 @@
-# Academ Pet Places (🇬🇧)
+# Academ Pet Places
 
-PyTorch project for scene classification from Places365 using **EfficientNet-B2** and **CutMix**.  
-Designed to demonstrate a full pipeline: data loading, augmentations, training, validation, metric logging, inference, and early stopping.  
-Focused on reproducibility and reliability of experiments.  
+PyTorch project for scene classification from Places365-Standard using **EfficientNet-B2**, **CutMix**, and **MixUp**.  
+Designed to demonstrate a clean, production-ready computer vision pipeline: centralized configuration, memory layout optimizations, dynamic data augmentations, stage-wise training, metric logging, and robust early stopping.
+
+---
 
 ## Features
-- EfficientNet-B2 pretrained on ImageNet  
-- CutMix augmentation for improved generalization  
-- Stage-wise training (classifier-only, then full model)  
-- Early stopping with automatic best-model saving  
-- Logging metrics to JSON for plotting  
-- Inference example included  
+- **EfficientNet-B2:** Pretrained on ImageNet-1K with modified classifier for 365 output classes.
+- **Dynamic Regularization:** Implements both **CutMix** and **MixUp** with a custom selector logic to avoid data noise.
+- **Stage-wise Training:** Optimized fine-tuning split into isolated training stages (classifier-only first, followed by full-model tuning).
+- **Mixed Precision:** Uses `torch.amp` (Autocast & GradScaler) alongside `torch.channels_last` for fast execution and lower VRAM usage.
+- **Automated Checkpoints:** Stage-aware Early Stopping that tracks a customizable target metric (e.g., Precision, F1-Score) and manages `best.pth`/`last.pth` files.
+- **Structured Metrics:** Dumps loss and comprehensive validation results (Accuracy, Weighted Recall, F1, Precision) directly into JSON history logs.
+
+---
 
 ## Installation
 ```bash
@@ -19,107 +22,53 @@ cd academ-pet-places
 pip install -r requirements.txt
 ```
 
-## Dataset
-Download Places365 and set paths in the code:
-```python
-config = {
-     ...
-    "PATH_DS": "path/to/places365",
-     ...
-}
+---
+
+## Configuration & Dataset
+All hyperparameters, paths, and training rules are completely isolated inside `config.yaml`:
+```yaml
+BATCH: 24
+LR: 1e-4
+PATH_DS: "path/to/places365"
+TARGET: "precision"
+EPOCHS: 100
+PATIENCE: 8
+SAVE_WEIGHTS: true
 ```
+> ⚠️ **Note on Weights:** Weights are not included in this repository (`models/` is inside `.gitignore`) due to local hardware storage limitations and high power consumption required to process 100+ GB of Places365 data on a laptop. You can easily reproduce training on a miniature subset of data for demo purposes.
+
+---
 
 ## Usage
 
 ### Training
+Execute the complete pipeline via:
 ```bash
 python train.py
 ```
-- Stage 1: only classifier is trained  
-- Stage 2: full model fine-tuning  
-- Metrics are logged to `logs/metrics_first_stage.json` and `logs/metrics_second_stage.json`
+- Metrics will be saved sequentially to `logs/metrics_first_stage.json` and `logs/metrics_second_stage.json`.
 
-### Inference
+### Inference Example
 ```python
 from PIL import Image
+# Load your image and run inference using your trained model instance
 img = Image.open("path/to/your/image.jpg").convert("RGB")
-# run inference using the trained model
 ```
 
-### Plotting
+### Plotting Metrics
 ```python
 from plot import plot_train
 plot_train("logs/metrics_first_stage.json")
 ```
 
-## Notes
-- Weights are not included in the repository (`models/` is in `.gitignore`)  
-- Replace `path/to/...` with your local dataset paths  
-- Configurable parameters: batch size, learning rate, augmentation type, etc.  
+---
+
+## Important Architecture Notes
+* **Augmentation Warning:** Never apply CutMix and MixUp to the same image simultaneously. Doing so destroys key visual features and generates pure noise (visual garbage) that completely breaks model convergence. The pipeline explicitly utilizes a random selector to prevent this.
+* **Metric Computation:** Multi-class classification scores (Precision, Recall, F1) are safely pushed and computed on CPU to maintain `scikit-learn` stability.
+
+---
 
 ## License
 Apache 2 License
 
----
-
-# Academ Pet Places (🇷🇺)
-
-Академический проект на PyTorch для классификации сцен из Places365 с использованием EfficientNet-B2 и CutMix.  
-Проект демонстрирует полный пайплайн: загрузка данных, аугментации, обучение, валидация, логирование метрик, инференс и ранний стоп.  
-Основное внимание уделено воспроизводимости и надежности экспериментов.
-
-## Особенности
-- EfficientNet-B2, предобученная на ImageNet  
-- Аугментация CutMix для лучшей обобщаемости  
-- Обучение по стадиям (сначала только классификатор, потом вся модель)  
-- Ранний стоп с автоматическим сохранением лучших весов  
-- Логирование метрик в JSON для построения графиков  
-- Пример инференса  
-
-## Установка
-```bash
-git clone https://github.com/Testy12789/places365-academ-pet
-cd academ-pet-places
-pip install -r requirements.txt
-```
-
-## Датасет
-Скачайте Places365 и укажите пути в коде:
-```python
-config = {
-     ...
-    "PATH_DS": "path/to/places365",
-     ...
-}
-```
-
-## Использование
-
-### Обучение
-```bash
-python train.py
-```
-- Stage 1: обучение только классификатора  
-- Stage 2: дообучение всей модели  
-- Метрики сохраняются в `logs/metrics_first_stage.json` и `logs/metrics_second_stage.json`
-
-### Инференс
-```python
-from PIL import Image
-img = Image.open("path/to/your/image.jpg").convert("RGB")
-# инференс с использованием обученной модели
-```
-
-### Построение графиков
-```python
-from plot import plot_train
-plot_train("logs/metrics_first_stage.json")
-```
-
-## Примечания
-- Весы не включены в репозиторий (`models/` добавлен в `.gitignore`)  
-- Замените `path/to/...` на свои локальные пути к датасету  
-- Настраиваемые параметры: размер батча, learning rate, тип аугментации и др.
-
-## Лицензия
-Apache 2 License
